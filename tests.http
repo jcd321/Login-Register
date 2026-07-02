@@ -1,0 +1,68 @@
+### Variables Globales
+@baseUrl = http://localhost:5012/api
+
+### 1. Registrar un nuevo usuario (Estándar)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "empleado1",
+  "email": "empleado1@sistema.com",
+  "password": "Password123!",
+  "fullName": "Empleado de Prueba Uno",
+  "role": "User"
+}
+
+### 2. Registrar un nuevo administrador
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin2",
+  "email": "admin2@sistema.com",
+  "password": "AdminPassword123!",
+  "fullName": "Segundo Administrador",
+  "role": "Administrator"
+}
+
+### 3. Login de Administrador (Sembrado automático)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin123!"
+}
+
+### Guardar Token de Login en variable
+@adminToken = {{loginAdmin.response.body.token}}
+
+### 4. Obtener Lista Paginada de Usuarios (Requiere Autenticación)
+GET {{baseUrl}}/users?pageNumber=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### 5. Obtener Lista de Usuarios con Búsqueda Avanzada y Ordenamiento
+GET {{baseUrl}}/users?pageNumber=1&pageSize=5&searchTerm=usuario&sortBy=username&sortOrder=asc
+Authorization: Bearer {{adminToken}}
+
+### 6. Filtrar Usuarios por Rol de Administrador
+GET {{baseUrl}}/users?pageNumber=1&pageSize=10&roleFilter=Administrator
+Authorization: Bearer {{adminToken}}
+
+### 7. Login de Usuario Estándar
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "usuario1",
+  "password": "Pass1234!"
+}
+
+### Guardar Token de Usuario en variable
+@userToken = {{loginUser.response.body.token}}
+
+### 8. Obtener Lista Paginada usando el Token del Usuario Estándar
+GET {{baseUrl}}/users?pageNumber=1&pageSize=10
+Authorization: Bearer {{userToken}}
